@@ -64,14 +64,14 @@ contract TokenContractTest is Test {
         vm.prank(user1);
         tokenContract.approve(address(this), 50e18);
         vm.expectRevert();
-        tokenContract.transferFrom(user1, user2, 100e18);
+        assertTrue(tokenContract.transferFrom(user1, user2, 100e18));
     }
 
     function test_RevertWhenTransferFromInsufficientBalance() public {
         vm.prank(user1);
         tokenContract.approve(address(this), 2000e18);
         vm.expectRevert();
-        tokenContract.transferFrom(user1, user2, 1500e18);
+        assertTrue(tokenContract.transferFrom(user1, user2, 1500e18));
     }
 
     function testIncreaseAllowance() public {
