@@ -8,9 +8,3 @@ contract TokenA is ERC20 {
         _mint(msg.sender, 1000000 * 10**decimals());
     }
 }
-
-contract TokenB is ERC20 {
-    constructor() ERC20("TokenB", "TKB") {
-        _mint(msg.sender, 1000000 * 10**decimals());
-    }
-}
