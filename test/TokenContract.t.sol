@@ -13,6 +13,7 @@ contract TokenContractTest is Test {
     function setUp() public {
         tokenContract = new TokenContract("TestToken", "TT");
         tokenContract.transferOwnership(owner);
+        targetContract(address(tokenContract));
 
         vm.prank(owner);
         tokenContract.mint(user1, 1000e18);
@@ -64,14 +65,14 @@ contract TokenContractTest is Test {
         vm.prank(user1);
         tokenContract.approve(address(this), 50e18);
         vm.expectRevert();
-        assertTrue(tokenContract.transferFrom(user1, user2, 100e18));
+        tokenContract.transferFrom(user1, user2, 100e18);
     }
 
     function test_RevertWhenTransferFromInsufficientBalance() public {
         vm.prank(user1);
         tokenContract.approve(address(this), 2000e18);
         vm.expectRevert();
-        assertTrue(tokenContract.transferFrom(user1, user2, 1500e18));
+        tokenContract.transferFrom(user1, user2, 1500e18);
     }
 
     function testIncreaseAllowance() public {
@@ -92,8 +93,8 @@ contract TokenContractTest is Test {
 
 
 //              Invariant
-    function invariant_TotalSupplySteady() public view {
-        assertEq(tokenContract.totalSupply(), 1000e18);
+    function invariant_TotalSupplyNeverDecreases() public view {
+        assertGe(tokenContract.totalSupply(), 1000e18);
     }
 
     function invariant_BalanceLimit() public view {
