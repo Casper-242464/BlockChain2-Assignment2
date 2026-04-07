@@ -15,8 +15,7 @@ contract TokenContractTest is Test {
         tokenContract.transferOwnership(owner);
 
         vm.prank(owner);
-        tokenContract.mint(user1, 1000);
-        tokenContract.mint(user2, 1000);
+        tokenContract.mint(user1, 1000e18);
     }
 
     function testMintInitial() public view {
@@ -76,5 +75,26 @@ contract TokenContractTest is Test {
         vm.prank(user1);
         tokenContract.approve(user2, 100e18);
         assertEq(tokenContract.allowance(user1, user2), 100e18);
-        }
+    }
+
+
+//                Fuzz
+    function testFuzzTransfer(uint256 amount) public {
+        amount = bound(amount, 0, 1000e18);
+        
+        vm.prank(user1);
+        assertTrue(tokenContract.transfer(user2, amount));
+        assertEq(tokenContract.balanceOf(user2), amount); 
+    }
+
+
+//              Invariant
+    function invariant_TotalSupplySteady() public view {
+        assertEq(tokenContract.totalSupply(), 1000e18);
+    }
+
+    function invariant_BalanceLimit() public view {
+        assertLe(tokenContract.balanceOf(user1), tokenContract.totalSupply());
+        assertLe(tokenContract.balanceOf(user2), tokenContract.totalSupply());
+    }
 }
