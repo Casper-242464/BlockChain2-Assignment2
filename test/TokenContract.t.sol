@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.13;
 
-import "forge-std/Test.sol";
-import "forge-std/StdInvariant.sol";
-import "../src/TokenContract.sol";
+import {Test} from "forge-std/Test.sol";
+import {TokenContract} from "../src/TokenContract.sol";
 
 contract TokenContractTest is Test {
     TokenContract public tokenContract;
@@ -20,9 +19,9 @@ contract TokenContractTest is Test {
         tokenContract.mint(user2, 1000);
     }
 
-    function testMintInitial() public {
+    function testMintInitial() public view {
         assertEq(tokenContract.balanceOf(user1), 1000e18);
-        }
+    }
 
     function testFailMintNonOwner() public {
         vm.prank(user1);
@@ -31,7 +30,7 @@ contract TokenContractTest is Test {
 
     function testTransfer() public {
         vm.prank(user1);
-        tokenContract.transfer(user2, 100e18);
+        assertTrue(tokenContract.transfer(user2, 100e18));
         assertEq(tokenContract.balanceOf(user2), 100e18);
     }
 
@@ -43,7 +42,7 @@ contract TokenContractTest is Test {
 
     function testTransferToSelf() public {
         vm.prank(user1);
-        tokenContract.transfer(user1, 100e18); 
+        assertTrue(tokenContract.transfer(user1, 100e18));
         assertEq(tokenContract.balanceOf(user1), 1000e18);
     }
 
@@ -57,20 +56,20 @@ contract TokenContractTest is Test {
         vm.prank(user1);
         tokenContract.approve(address(this), 200e18);
         
-        tokenContract.transferFrom(user1, user2, 200e18);
+        assertTrue(tokenContract.transferFrom(user1, user2, 200e18));
         assertEq(tokenContract.balanceOf(user2), 200e18);
     }
 
     function testFailTransferFromInsufficientAllowance() public {
         vm.prank(user1);
         tokenContract.approve(address(this), 50e18);
-        tokenContract.transferFrom(user1, user2, 100e18); 
+        assertTrue(tokenContract.transferFrom(user1, user2, 100e18));
     }
 
     function testFailTransferFromInsufficientBalance() public {
         vm.prank(user1);
         tokenContract.approve(address(this), 2000e18);
-        tokenContract.transferFrom(user1, user2, 1500e18); 
+        assertTrue(tokenContract.transferFrom(user1, user2, 1500e18));
     }
 
     function testIncreaseAllowance() public {
