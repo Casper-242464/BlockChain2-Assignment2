@@ -22,9 +22,10 @@ contract TokenContractTest is Test {
         assertEq(tokenContract.balanceOf(user1), 1000e18);
     }
 
-    function testFailMintNonOwner() public {
+    function test_RevertWhenMintNonOwner() public {
         vm.prank(user1);
-        tokenContract.mint(user2, 100e18); 
+        vm.expectRevert();
+        tokenContract.mint(user2, 100e18);
     }
 
     function testTransfer() public {
@@ -59,16 +60,18 @@ contract TokenContractTest is Test {
         assertEq(tokenContract.balanceOf(user2), 200e18);
     }
 
-    function testFailTransferFromInsufficientAllowance() public {
+    function test_RevertWhenTransferFromInsufficientAllowance() public {
         vm.prank(user1);
         tokenContract.approve(address(this), 50e18);
-        assertTrue(tokenContract.transferFrom(user1, user2, 100e18));
+        vm.expectRevert();
+        tokenContract.transferFrom(user1, user2, 100e18);
     }
 
-    function testFailTransferFromInsufficientBalance() public {
+    function test_RevertWhenTransferFromInsufficientBalance() public {
         vm.prank(user1);
         tokenContract.approve(address(this), 2000e18);
-        assertTrue(tokenContract.transferFrom(user1, user2, 1500e18));
+        vm.expectRevert();
+        tokenContract.transferFrom(user1, user2, 1500e18);
     }
 
     function testIncreaseAllowance() public {
