@@ -90,6 +90,7 @@ contract AMMTest is Test {
 
         uint256 amountIn = 100 * 10**18;
         uint256 expectedOut = amm.getAmountOut(amountIn, 1000 * 10**18, 1000 * 10**18);
+        tokenA.approve(address(amm), amountIn);
         amm.swap(address(tokenA), amountIn, expectedOut);
         vm.stopPrank();
 
@@ -105,6 +106,7 @@ contract AMMTest is Test {
 
         uint256 amountIn = 100 * 10**18;
         uint256 expectedOut = amm.getAmountOut(amountIn, 1000 * 10**18, 1000 * 10**18);
+        tokenB.approve(address(amm), amountIn);
         amm.swap(address(tokenB), amountIn, expectedOut);
         vm.stopPrank();
 
@@ -119,6 +121,7 @@ contract AMMTest is Test {
         amm.addLiquidity(1000 * 10**18, 1000 * 10**18);
         uint256 kBefore = amm.reserve0() * amm.reserve1();
 
+        tokenA.approve(address(amm), 100 * 10**18);
         amm.swap(address(tokenA), 100 * 10**18, 0);
         uint256 kAfter = amm.reserve0() * amm.reserve1();
         vm.stopPrank();
@@ -166,6 +169,7 @@ contract AMMTest is Test {
         tokenB.approve(address(amm), 1000 * 10**18);
         amm.addLiquidity(1000 * 10**18, 1000 * 10**18);
 
+        tokenA.approve(address(amm), 500 * 10**18);
         amm.swap(address(tokenA), 500 * 10**18, 0); // Large swap
         vm.stopPrank();
 
@@ -181,6 +185,7 @@ contract AMMTest is Test {
         amm.addLiquidity(1000 * 10**18, 1000 * 10**18);
 
         uint256 expectedOut = amm.getAmountOut(amountIn, amm.reserve0(), amm.reserve1());
+        tokenA.approve(address(amm), amountIn);
         amm.swap(address(tokenA), amountIn, expectedOut);
         vm.stopPrank();
     }
@@ -194,12 +199,19 @@ contract AMMTest is Test {
         emit AMM.LiquidityAdded(user, 1000 * 10**18, 1000 * 10**18, 1000 * 10**18);
         amm.addLiquidity(1000 * 10**18, 1000 * 10**18);
 
+        uint256 amountIn = 100 * 10**18;
+        uint256 amountOut = amm.getAmountOut(amountIn, 1000 * 10**18, 1000 * 10**18);
+        tokenA.approve(address(amm), amountIn);
         vm.expectEmit(true, false, false, true);
-        emit AMM.Swap(user, address(tokenA), 100 * 10**18, address(tokenB), amm.getAmountOut(100 * 10**18, 1000 * 10**18, 1000 * 10**18));
-        amm.swap(address(tokenA), 100 * 10**18, 0);
+        emit AMM.Swap(user, address(tokenA), amountIn, address(tokenB), amountOut);
+        amm.swap(address(tokenA), amountIn, 0);
 
+        uint256 reserve0After = 1100 * 10**18;
+        uint256 reserve1After = 1000 * 10**18 - amountOut;
+        uint256 amount0Remove = 500 * 10**18 * reserve0After / (1000 * 10**18);
+        uint256 amount1Remove = 500 * 10**18 * reserve1After / (1000 * 10**18);
         vm.expectEmit(true, false, false, true);
-        emit AMM.LiquidityRemoved(user, 500 * 10**18, 500 * 10**18, 500 * 10**18);
+        emit AMM.LiquidityRemoved(user, amount0Remove, amount1Remove, 500 * 10**18);
         amm.removeLiquidity(500 * 10**18);
         vm.stopPrank();
     }
