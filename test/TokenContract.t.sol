@@ -6,17 +6,76 @@ import "forge-std/StdInvariant.sol";
 import "../src/TokenContract.sol";
 
 contract TokenContractTest is Test {
-    TokenContract public contract;
-    address public owner = address(1);
-    address public user1 = address(2);
-    address public user2 = address(3);
+    TokenContract public tokenContract;
+    address public owner = makeAddr("owner");
+    address public user1 = makeAddr("user1");
+    address public user2 = makeAddr("user2");
 
     function setUp() public {
-        contract = new TokenContract("TestToken", "TT");
-        contract.transferOwnership(owner);
+        tokenContract = new TokenContract("TestToken", "TT");
+        tokenContract.transferOwnership(owner);
+
+        vm.prank(owner);
+        tokenContract.mint(user1, 1000);
+        tokenContract.mint(user2, 1000);
     }
-}
 
-contract TokenContractInvariantTest is Test {
+    function testMintInitial() public {
+        assertEq(tokenContract.balanceOf(user1), 1000e18);
+        }
 
+    function testFailMintNonOwner() public {
+        vm.prank(user1);
+        tokenContract.mint(user2, 100e18); 
+    }
+
+    function testTransfer() public {
+        vm.prank(user1);
+        tokenContract.transfer(user2, 100e18);
+        assertEq(tokenContract.balanceOf(user2), 100e18);
+    }
+
+    function testTransferZero() public {
+        vm.prank(user1);
+        bool success = tokenContract.transfer(user2, 0); 
+        assertTrue(success);
+    }
+
+    function testTransferToSelf() public {
+        vm.prank(user1);
+        tokenContract.transfer(user1, 100e18); 
+        assertEq(tokenContract.balanceOf(user1), 1000e18);
+    }
+
+    function testApprove() public {
+        vm.prank(user1);
+        tokenContract.approve(user2, 500e18);
+        assertEq(tokenContract.allowance(user1, user2), 500e18);
+    }
+
+    function testTransferFrom() public {
+        vm.prank(user1);
+        tokenContract.approve(address(this), 200e18);
+        
+        tokenContract.transferFrom(user1, user2, 200e18);
+        assertEq(tokenContract.balanceOf(user2), 200e18);
+    }
+
+    function testFailTransferFromInsufficientAllowance() public {
+        vm.prank(user1);
+        tokenContract.approve(address(this), 50e18);
+        tokenContract.transferFrom(user1, user2, 100e18); 
+    }
+
+    function testFailTransferFromInsufficientBalance() public {
+        vm.prank(user1);
+        tokenContract.approve(address(this), 2000e18);
+        tokenContract.transferFrom(user1, user2, 1500e18); 
+    }
+
+    function testIncreaseAllowance() public {
+        vm.prank(user1);
+        tokenContract.approve(user2, 100e18);
+        assertEq(tokenContract.allowance(user1, user2), 100e18);
+        }
 }
