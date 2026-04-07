@@ -37,14 +37,12 @@ contract AMMTest is Test {
     }
 
     function testAddLiquiditySubsequent() public {
-        // First add
         vm.startPrank(user);
         tokenA.approve(address(amm), 1000 * 10**18);
         tokenB.approve(address(amm), 1000 * 10**18);
         amm.addLiquidity(1000 * 10**18, 1000 * 10**18);
         vm.stopPrank();
 
-        // Second add
         vm.startPrank(user2);
         tokenA.approve(address(amm), 500 * 10**18);
         tokenB.approve(address(amm), 500 * 10**18);
@@ -126,7 +124,7 @@ contract AMMTest is Test {
         uint256 kAfter = amm.reserve0() * amm.reserve1();
         vm.stopPrank();
 
-        assertGe(kAfter, kBefore); // Due to fees
+        assertGe(kAfter, kBefore);
     }
 
     function testSlippageProtection() public {
@@ -136,7 +134,7 @@ contract AMMTest is Test {
         amm.addLiquidity(1000 * 10**18, 1000 * 10**18);
 
         vm.expectRevert("Slippage protection");
-        amm.swap(address(tokenA), 100 * 10**18, 1000 * 10**18); // Too high min
+        amm.swap(address(tokenA), 100 * 10**18, 1000 * 10**18);
         vm.stopPrank();
     }
 
@@ -170,10 +168,9 @@ contract AMMTest is Test {
         amm.addLiquidity(1000 * 10**18, 1000 * 10**18);
 
         tokenA.approve(address(amm), 500 * 10**18);
-        amm.swap(address(tokenA), 500 * 10**18, 0); // Large swap
+        amm.swap(address(tokenA), 500 * 10**18, 0);
         vm.stopPrank();
 
-        // Should succeed but with high slippage
         assertLt(amm.reserve1(), 1000 * 10**18);
     }
 
